@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello World - Interactive Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hello-title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hello-title:hover {
+            transform: scale(1.1);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeInUp 1s ease 1s forwards;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: particleFloat 8s infinite linear;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .message-display {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.1rem;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .message-display.show {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .emoji {
+            font-size: 1.5rem;
+            margin: 0 0.5rem;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @media (max-width: 768px) {
+            .hello-title {
+                font-size: 2.5rem;
+            }
+            
+            .interactive-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <h1 class="hello-title" id="helloTitle">Hello, World! 👋</h1>
+        <p class="subtitle">Welcome to the most interactive greeting you've ever seen!</p>
+        
+        <div class="interactive-buttons">
+            <button class="btn btn-primary" onclick="showMessage('greet')">Say Hello Back!</button>
+            <button class="btn btn-secondary" onclick="showMessage('fun')">Tell Me a Joke!</button>
+            <button class="btn btn-primary" onclick="showMessage('inspire')">Inspire Me!</button>
+            <button class="btn btn-secondary" onclick="changeColors()">Change Colors!</button>
+        </div>
+        
+        <div class="message-display" id="messageDisplay"></div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.width = particle.style.height = (Math.random() * 5 + 2) + 'px';
+                particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                
+                particlesContainer.appendChild(particle);
+                
+                // Remove particle after animation
+                setTimeout(() => {
+                    particle.remove();
+                }, 8000);
+            }, 300);
+        }
+
+        // Message responses
+        const messages = {
+            greet: [
+                "Hello there! 🌟 Thanks for saying hi!",
+                "Hey! 👋 Great to meet you!",
+                "Greetings, awesome human! ✨",
+                "Well hello there, friend! 🎉"
+            ],
+            fun: [
+                "Why don't programmers like nature? It has too many bugs! 🐛😄",
+                "How do you comfort a JavaScript bug? You console it! 🖥️😂",
+                "Why did the developer go broke? Because he used up all his cache! 💸😆",
+                "What's a programmer's favorite hangout place? The Foo Bar! 🍺💻"
+            ],
+            inspire: [
+                "✨ Every expert was once a beginner! ✨",
+                "🚀 The best time to plant a tree was 20 years ago. The second best time is now! 🌱",
+                "💫 You're braver than you believe, stronger than you seem! 💫",
+                "🌟 Great things never come from comfort zones! 🌟"
+            ]
+        };
+
+        let colorIndex = 0;
+        const colorSchemes = [
+            'linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c)',
+            'linear-gradient(-45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3)',
+            'linear-gradient(-45deg, #54a0ff, #5f27cd, #00d2d3, #ff9ff3)',
+            'linear-gradient(-45deg, #26de81, #20bf6b, #0be881, #01a3a4)'
+        ];
+
+        function showMessage(type) {
+            const messageDisplay = document.getElementById('messageDisplay');
+            const messageArray = messages[type];
+            const randomMessage = messageArray[Math.floor(Math.random() * messageArray.length)];
+            
+            messageDisplay.textContent = randomMessage;
+            messageDisplay.classList.add('show');
+            
+            setTimeout(() => {
+                messageDisplay.classList.remove('show');
+            }, 4000);
+        }
+
+        function changeColors() {
+            colorIndex = (colorIndex + 1) % colorSchemes.length;
+            document.body.style.background = colorSchemes[colorIndex];
+            document.body.style.backgroundSize = '400% 400%';
+            
+            showMessage('fun');
+        }
+
+        // Add click effect to title
+        document.getElementById('helloTitle').addEventListener('click', function() {
+            this.style.animation = 'none';
+            setTimeout(() => {
+                this.style.animation = 'float 3s ease-in-out infinite';
+            }, 100);
+            
+            // Create explosion effect
+            for (let i = 0; i < 12; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.style.position = 'absolute';
+                sparkle.style.left = '50%';
+                sparkle.style.top = '50%';
+                sparkle.style.width = '4px';
+                sparkle.style.height = '4px';
+                sparkle.style.background = 'white';
+                sparkle.style.borderRadius = '50%';
+                sparkle.style.pointerEvents = 'none';
+                sparkle.style.animation = `sparkle 1s ease-out forwards`;
+                sparkle.style.transform = `rotate(${i * 30}deg) translateY(-50px)`;
+                
+                this.appendChild(sparkle);
+                
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        });
+
+        // Add sparkle animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes sparkle {
+                0% {
+                    opacity: 1;
+                    transform: rotate(var(--rotation)) translateY(-20px) scale(0);
+                }
+                50% {
+                    opacity: 1;
+                    transform: rotate(var(--rotation)) translateY(-80px) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: rotate(var(--rotation)) translateY(-120px) scale(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize particles
+        createParticles();
+
+        // Welcome message
+        setTimeout(() => {
+            showMessage('greet');
+        }, 2000);
+    </script>
+</body>
+</html>
